@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worksheet · Modelo de Negocio y Unit Economics — EWA Grow</title>
+<style>
+:root{
+  --navy:#000B3D; --blue:#224BA0; --red:#F1595C; --teal:#00AE88; --yellow:#F9B937;
+  --line:#c7cee2; --muted:#5b6480;
+  --font-head:Georgia,serif; --font-body:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:var(--font-body); color:var(--navy); background:#eef1f8; padding:0 0 50px;}
+
+/* ---------- toolbar (screen only) ---------- */
+.toolbar{position:sticky; top:0; z-index:20; background:var(--navy); color:#fff;
+  display:flex; align-items:center; gap:16px; padding:11px 22px; box-shadow:0 2px 10px rgba(0,0,0,.18);}
+.toolbar .tb-title{font-family:var(--font-head); font-weight:700; font-size:17px;}
+.toolbar .tb-status{font-size:12.5px; color:#9fb0e6; min-width:160px;}
+.toolbar .spacer{flex:1;}
+.toolbar button{font-family:var(--font-body); font-size:13px; font-weight:700; cursor:pointer;
+  border:none; border-radius:7px; padding:8px 14px; background:transparent; color:#fff; border:1px solid #44508c; transition:filter .15s, background .15s;}
+.toolbar button:hover{background:#141d4d;}
+.toolbar button.danger{color:#ffb8b9; border-color:#5b3a52;}
+
+.wrap{padding:18px;}
+.sheet{background:#fff; max-width:920px; margin:0 auto; padding:28px 34px 34px;
+  box-shadow:0 4px 24px rgba(0,0,0,.08); border-radius:6px;}
+.head{border-bottom:3px solid var(--navy); padding-bottom:12px;}
+.head .tag{font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--blue); font-weight:700;}
+.head h1{font-family:var(--font-head); font-size:26px; line-height:1.05; margin-top:4px;}
+.head .brand{float:right; font-family:var(--font-head); font-weight:700; font-size:18px; color:var(--navy);}
+.head .intro{font-size:12.5px; color:var(--muted); margin-top:8px; font-style:italic; max-width:680px;}
+.head .name{font-size:12.5px; color:var(--muted); margin-top:12px; display:flex; gap:24px; align-items:center; flex-wrap:wrap;}
+.hf{border:none; border-bottom:1px solid var(--line); background:transparent; font-family:var(--font-body);
+  font-size:13px; color:var(--navy); padding:2px 4px;}
+.hf:focus{outline:none; border-bottom:1px solid var(--blue);}
+.hf.proj{width:240px;} .hf.name{width:200px;}
+
+/* ---------- stepper ---------- */
+.stepper{display:flex; gap:8px; margin:18px 0 6px;}
+.stp{flex:1; display:flex; align-items:center; gap:9px; cursor:pointer; user-select:none;
+  border:1px solid #dbe1f1; border-radius:9px; padding:9px 12px; background:#f7f9fe; transition:.15s;}
+.stp:hover{border-color:var(--blue);}
+.stp b{display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%;
+  background:#dbe1f1; color:var(--navy); font-size:13px; flex:none;}
+.stp .lbl{font-size:13px; font-weight:700; color:var(--muted); line-height:1.1;}
+.stp.active{background:var(--navy); border-color:var(--navy);}
+.stp.active b{background:var(--yellow); color:var(--navy);}
+.stp.active .lbl{color:#fff;}
+.stp.done b{background:var(--teal); color:#fff;}
+
+/* ---------- steps ---------- */
+.step{display:none; animation:fade .25s ease;}
+.step.active{display:block;}
+@keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+.section-label{font-size:11.5px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; color:#fff;
+  background:var(--blue); border-radius:6px; padding:8px 12px; margin:14px 0 4px;}
+.section-label.s2{background:var(--red);} .section-label.s3{background:var(--teal);}
+.section-label .t{font-size:10.5px; font-weight:400; letter-spacing:.5px; text-transform:none; opacity:.92; margin-left:6px;}
+.q{font-size:13.5px; font-weight:700; color:var(--navy); margin:13px 0 4px;}
+.help{font-size:11.5px; color:var(--muted); font-style:italic; margin-top:6px;}
+
+/* editable fields */
+.field{display:block; width:100%; font-family:var(--font-body); font-size:13.5px; color:var(--navy);
+  background:#f7f9fe; border:1px solid #d7deef; border-radius:6px; padding:8px 10px; resize:none; line-height:1.45;}
+.field:focus{outline:none; border-color:var(--blue); background:#fff; box-shadow:0 0 0 2px rgba(34,75,160,.14);}
+.field.sm{height:46px;} .field.md{height:58px;}
+
+/* unit-economics tables */
+table{border-collapse:collapse; width:100%; margin-top:6px;}
+th{background:var(--red); color:#fff; font-size:11px; letter-spacing:.5px; text-transform:uppercase;
+  text-align:left; padding:7px 10px; font-weight:700;}
+th.num{text-align:right;}
+td{border:1px solid #e2e6f2; padding:7px 10px; vertical-align:middle;}
+td.lbl{font-size:13px; color:var(--navy);} td.lbl small{color:var(--muted); font-size:11px;}
+td.val{width:150px;} td.pct{width:110px;}
+.cell-in{width:100%; text-align:right; font-family:var(--font-body); font-size:13.5px; color:var(--navy);
+  background:#f7f9fe; border:1px solid #d7deef; border-radius:5px; padding:6px 8px;}
+.cell-in:focus{outline:none; border-color:var(--blue); background:#fff;}
+.calc{width:100%; text-align:right; font-weight:700; border:1px solid #d9e6f8; border-radius:5px;
+  padding:6px 8px; font-size:13.5px; color:var(--navy); background:#eef4fc;}
+tr.cm td{background:#f3f7ff;}
+tr.cm.c1 td.lbl{color:var(--blue);} tr.cm.c2 td.lbl{color:var(--teal);} tr.cm.c3 td.lbl{color:var(--red);}
+tr.cm .calc{background:#e8f0fc; border-color:#cfe0f6;}
+.metrics th{background:var(--teal);}
+
+.commit{border:2px solid var(--yellow); border-radius:10px; padding:12px 15px; margin-top:16px; background:#fffdf4;}
+.commit b{color:var(--navy); text-transform:uppercase; letter-spacing:.5px; font-size:11.5px;}
+.commit .sub{font-size:11.5px; color:var(--muted); margin:3px 0 6px;}
+
+/* nav + download */
+.navrow{display:flex; justify-content:space-between; align-items:center; margin-top:22px; gap:12px;}
+.navrow button, .dl{font-family:var(--font-body); font-weight:700; cursor:pointer; border-radius:8px; transition:filter .15s, background .15s;}
+.navrow .next{background:var(--blue); color:#fff; border:none; padding:11px 20px; font-size:14px;}
+.navrow .next:hover{filter:brightness(1.08);}
+.navrow .ghost{background:#fff; color:var(--navy); border:1px solid var(--line); padding:11px 18px; font-size:14px;}
+.navrow .ghost:hover{background:#f3f6fd;}
+.downloadrow{margin-top:22px; text-align:center;}
+.dl{display:inline-flex; align-items:center; gap:9px; background:var(--yellow); color:var(--navy); border:none;
+  padding:15px 28px; font-size:16px; box-shadow:0 4px 14px rgba(249,185,55,.4);}
+.dl:hover{filter:brightness(1.06);}
+.dl-note{font-size:11.5px; color:var(--muted); margin-top:8px;}
+
+.foot{display:flex; justify-content:space-between; margin-top:22px; font-size:10.5px; color:var(--muted);
+  border-top:1px solid var(--line); padding-top:8px;}
+.print-only{display:none;}
+
+@media print{
+  .no-print{display:none !important;}
+  body{background:#fff; padding:0; color:#000;}
+  .wrap{padding:0;}
+  .sheet{box-shadow:none; max-width:none; border-radius:0; padding:5mm 9mm;}
+  @page{size:A4 portrait; margin:9mm;}
+  .step{display:block !important; animation:none !important;}
+  .section-label{margin:16px 0 4px; break-after:avoid;}
+  table, .commit{break-inside:avoid;}
+  .print-only{display:block;}
+  .field, .cell-in{background:#fff; box-shadow:none;}
+  .calc{background:#f1f1f1;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== toolbar ===== -->
+<div class="toolbar no-print">
+  <span class="tb-title">Worksheet · Modelo de Negocio &amp; Unit Economics</span>
+  <span class="tb-status" id="status">Escribe donde quieras — se guarda en este navegador</span>
+  <span class="spacer"></span>
+  <button class="danger" onclick="clearAll()">Borrar</button>
+</div>
+
+<div class="wrap">
+<div class="sheet">
+  <div class="head">
+    <div class="brand">EWA Grow · Esade</div>
+    <div class="tag">EWA Grow España 2026 · Módulo 1 — Business Skills · Sesión 2</div>
+    <h1>Worksheet · Modelo de Negocio y Unit Economics</h1>
+    <div class="intro">Trabaja sobre tus propios números. Sales de hoy con tu modelo en una página, tus unit economics calculados y tu supuesto financiero más frágil identificado.</div>
+    <div class="name">Nombre: <input class="hf name" id="f_name" data-field>　Proyecto: <input class="hf proj" id="f_project" data-field></div>
+  </div>
+
+  <!-- stepper -->
+  <div class="stepper no-print">
+    <div class="stp active" data-go="0"><b>1</b><span class="lbl">Tu modelo</span></div>
+    <div class="stp" data-go="1"><b>2</b><span class="lbl">Unit economics</span></div>
+    <div class="stp" data-go="2"><b>3</b><span class="lbl">Caja &amp; fragilidad</span></div>
+  </div>
+
+  <!-- ===================== STEP 1 ===================== -->
+  <section class="step active" data-step="0">
+    <div class="section-label">Parte 1 · Tu modelo en una página<span class="t">⏱ 8 min · individual</span></div>
+    <div class="q">¿Cuál es tu segmento de cliente prioritario AHORA?</div>
+    <textarea class="field sm" id="f_segmento" data-field></textarea>
+    <div class="q">¿Qué modelo de ingreso eliges y por qué? (venta B2B, suscripción, licencia, producto+servicio, ingrediente…)</div>
+    <textarea class="field sm" id="f_ingreso" data-field></textarea>
+    <div class="q">Tu lógica de pricing: ¿coste-plus o basado en valor? ¿Precio objetivo por unidad?</div>
+    <textarea class="field sm" id="f_pricing" data-field></textarea>
+    <div class="q">Tus principales costes — fijos (equipo, alquiler…) y variables (por unidad):</div>
+    <textarea class="field sm" id="f_costes" data-field></textarea>
+    <div class="navrow no-print">
+      <span></span>
+      <button class="next" data-next>Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 2 ===================== -->
+  <section class="step" data-step="1">
+    <div class="section-label s2">Parte 2 · Unit economics<span class="t">⏱ 15 min · individual — el núcleo de hoy</span></div>
+    <div class="q">Tu unidad económica (un cliente, un pedido, un kg, un equipo…):
+      <input class="hf" id="f_unidad" data-field style="width:240px; margin-left:6px;"></div>
+
+    <div class="q">Cascada de margen — baja capa a capa <span style="font-weight:400; color:var(--muted)">(las filas CM se calculan solas)</span></div>
+    <table>
+      <tr><th>Concepto</th><th class="num">€ / unidad</th><th class="num">% s/ precio</th></tr>
+      <tr><td class="lbl">Precio de venta</td>
+        <td class="val"><input class="cell-in" id="f_precio" data-field inputmode="decimal"></td>
+        <td class="pct"><input class="calc" id="c_precio_pct" tabindex="-1" readonly></td></tr>
+      <tr><td class="lbl">− Coste variable directo <small>(COGS: ingredientes, producción)</small></td>
+        <td class="val"><input class="cell-in" id="f_cogs" data-field inputmode="decimal"></td>
+        <td class="pct"><input class="calc" id="c_cogs_pct" tabindex="-1" readonly></td></tr>
+      <tr class="cm c1"><td class="lbl"><b>= CM1 · margen de producto</b></td>
+        <td class="val"><input class="calc" id="c_cm1" tabindex="-1" readonly></td>
+        <td class="pct"><input class="calc" id="c_cm1_pct" tabindex="-1" readonly></td></tr>
+      <tr><td class="lbl">− Logística y cumplimiento <small>(packaging, transporte, mermas)</small></td>
+        <td class="val"><input class="cell-in" id="f_log" data-field inputmode="decimal"></td>
+        <td class="pct"><input class="calc" id="c_log_pct" tabindex="-1" readonly></td></tr>
+      <tr class="cm c2"><td class="lbl"><b>= CM2 · tras producir y entregar</b></td>
+        <td class="val"><input class="calc" id="c_cm2" tabindex="-1" readonly></td>
+        <td class="pct"><input class="calc" id="c_cm2_pct" tabindex="-1" readonly></td></tr>
+      <tr><td class="lbl">− Marketing / comisión de canal variable</td>
+        <td class="val"><input class="cell-in" id="f_mkt" data-field inputmode="decimal"></td>
+        <td class="pct"><input class="calc" id="c_mkt_pct" tabindex="-1" readonly></td></tr>
+      <tr class="cm c3"><td class="lbl"><b>= CM3 · lo que de verdad queda</b></td>
+        <td class="val"><input class="calc" id="c_cm3" tabindex="-1" readonly></td>
+        <td class="pct"><input class="calc" id="c_cm3_pct" tabindex="-1" readonly></td></tr>
+    </table>
+    <div class="help">CM1 = Precio − COGS · CM2 = CM1 − Logística · CM3 = CM2 − Marketing. Rellena solo las capas que apliquen a tu modelo.</div>
+
+    <div class="q">Cliente y adquisición</div>
+    <table class="metrics">
+      <tr><th>Concepto</th><th class="num">Tu valor</th></tr>
+      <tr><td class="lbl">CAC — coste de adquisición de cliente <small>(marketing + ventas) ÷ clientes nuevos</small></td>
+        <td class="val"><input class="cell-in" id="f_cac" data-field inputmode="decimal"></td></tr>
+      <tr><td class="lbl">Nº de pedidos por cliente en su vida</td>
+        <td class="val"><input class="cell-in" id="f_pedidos" data-field inputmode="decimal"></td></tr>
+      <tr><td class="lbl"><b>LTV</b> — valor del cliente <small>= CM3 × nº de pedidos</small></td>
+        <td class="val"><input class="calc" id="c_ltv" tabindex="-1" readonly></td></tr>
+      <tr><td class="lbl"><b>LTV / CAC</b> <small>objetivo ≥ ~3</small></td>
+        <td class="val"><input class="calc" id="c_ltvcac" tabindex="-1" readonly></td></tr>
+      <tr><td class="lbl"><b>Payback del CAC</b> <small>nº de pedidos para recuperar el CAC = CAC ÷ CM3</small></td>
+        <td class="val"><input class="calc" id="c_payback" tabindex="-1" readonly></td></tr>
+    </table>
+    <div class="help">Construye el LTV sobre el margen de contribución (CM), no sobre los ingresos. En agrifood los ciclos son largos: sé honesta con la recurrencia.</div>
+
+    <div class="navrow no-print">
+      <button class="ghost" data-prev>← Anterior</button>
+      <button class="next" data-next>Siguiente →</button>
+    </div>
+  </section>
+
+  <!-- ===================== STEP 3 ===================== -->
+  <section class="step" data-step="2">
+    <div class="section-label s3">Parte 3 · Caja y fragilidad<span class="t">⏱ 7 min · individual</span></div>
+    <div class="q">Runway: ¿cuántos meses de caja te quedan? (caja disponible ÷ burn mensual)</div>
+    <textarea class="field sm" id="f_runway" data-field></textarea>
+    <div class="q">Punto de equilibrio: ¿qué volumen mensual cubre tus costes fijos? ¿Cuándo lo alcanzas?</div>
+    <textarea class="field sm" id="f_breakeven" data-field></textarea>
+    <div class="q">Mi supuesto financiero más FRÁGIL (precio, CAC, recurrencia, coste de inputs…):</div>
+    <textarea class="field sm" id="f_fragil" data-field></textarea>
+    <div class="commit">
+      <b>Mi compromiso</b>
+      <div class="sub">El test que haré antes de la Sesión 3 (7 jul) para reducir ese riesgo:</div>
+      <textarea class="field sm" id="f_commit" data-field></textarea>
+    </div>
+
+    <div class="downloadrow no-print">
+      <button class="dl" onclick="downloadPDF()">⤓ Descargar PDF (worksheet completo)</button>
+      <div class="dl-note">Descarga las tres partes en un solo documento. Usa “Guardar como PDF” en el diálogo de impresión.</div>
+    </div>
+    <div class="navrow no-print">
+      <button class="ghost" data-prev>← Anterior</button>
+      <span></span>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>EWA Grow España 2026 · Esade · Sesión 2 — Modelo de Negocio y Unit Economics</span>
+    <span>Do Good. Do Better.</span>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  var KEY='ewa-grow-s2-worksheet-v1';
+  var steps=[].slice.call(document.querySelectorAll('.step'));
+  var stps=[].slice.call(document.querySelectorAll('.stp'));
+  var cur=0;
+
+  /* ---------- wizard ---------- */
+  function go(n){
+    cur=Math.max(0, Math.min(steps.length-1, n));
+    steps.forEach(function(s,k){ s.classList.toggle('active', k===cur); });
+    stps.forEach(function(s,k){
+      s.classList.toggle('active', k===cur);
+      s.classList.toggle('done', k<cur);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.addEventListener('click', function(e){
+    var go1=e.target.closest('[data-go]'); if(go1){ go(+go1.getAttribute('data-go')); return; }
+    if(e.target.closest('[data-next]')){ go(cur+1); return; }
+    if(e.target.closest('[data-prev]')){ go(cur-1); return; }
+  });
+
+  /* ---------- autosave ---------- */
+  var fields=function(){ return [].slice.call(document.querySelectorAll('[data-field]')); };
+  function collect(){ var o={}; fields().forEach(function(el){ o[el.id]=el.value; }); return o; }
+  function populate(d){ if(!d) return; fields().forEach(function(el){ if(d[el.id]!=null) el.value=d[el.id]; }); }
+  var status=document.getElementById('status'), t;
+  function flash(m){ status.textContent=m; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(collect())); flash('Cambios guardados ✓'); }
+    catch(e){ flash('Guardado en la página'); } }
+  try{ populate(JSON.parse(localStorage.getItem(KEY)||'null')); }catch(e){}
+
+  /* ---------- live unit-economics calc ---------- */
+  function num(v){ if(v==null) return NaN; v=String(v).replace(/[^0-9,.\-]/g,'').replace(/\.(?=.*\.)/g,'').replace(',', '.'); var n=parseFloat(v); return isFinite(n)?n:NaN; }
+  function set(id, txt){ var el=document.getElementById(id); if(el) el.value=(txt==null?'':txt); }
+  function euro(n){ return isFinite(n) ? n.toLocaleString('es-ES',{minimumFractionDigits:0, maximumFractionDigits:2})+' €' : ''; }
+  function pct(n, base){ return (isFinite(n)&&isFinite(base)&&base>0) ? Math.round(n/base*100)+'%' : ''; }
+  function compute(){
+    var precio=num(document.getElementById('f_precio').value),
+        cogs=num(document.getElementById('f_cogs').value),
+        log=num(document.getElementById('f_log').value),
+        mkt=num(document.getElementById('f_mkt').value),
+        cac=num(document.getElementById('f_cac').value),
+        ped=num(document.getElementById('f_pedidos').value);
+    var cm1=(isFinite(precio)&&isFinite(cogs))?precio-cogs:NaN;
+    var cm2=(isFinite(cm1)&&isFinite(log))?cm1-log:(isFinite(cm1)&&!isFinite(log)?cm1:NaN);
+    var cm3=(isFinite(cm2)&&isFinite(mkt))?cm2-mkt:(isFinite(cm2)&&!isFinite(mkt)?cm2:NaN);
+    set('c_precio_pct', isFinite(precio)?'100%':'');
+    set('c_cogs_pct', pct(cogs, precio));
+    set('c_cm1', euro(cm1)); set('c_cm1_pct', pct(cm1, precio));
+    set('c_log_pct', pct(log, precio));
+    set('c_cm2', euro(cm2)); set('c_cm2_pct', pct(cm2, precio));
+    set('c_mkt_pct', pct(mkt, precio));
+    set('c_cm3', euro(cm3)); set('c_cm3_pct', pct(cm3, precio));
+    var ltv=(isFinite(cm3)&&isFinite(ped))?cm3*ped:NaN;
+    set('c_ltv', euro(ltv));
+    set('c_ltvcac', (isFinite(ltv)&&isFinite(cac)&&cac>0)? (ltv/cac).toLocaleString('es-ES',{maximumFractionDigits:1})+'x' : '');
+    set('c_payback', (isFinite(cac)&&isFinite(cm3)&&cm3>0)? (cac/cm3).toLocaleString('es-ES',{maximumFractionDigits:1})+' pedidos' : '');
+  }
+
+  document.addEventListener('input', function(e){
+    if(!e.target.matches('[data-field]')) return;
+    compute();
+    flash('Guardando…'); clearTimeout(t); t=setTimeout(save, 400);
+  });
+  compute();
+
+  window.downloadPDF=function(){ window.print(); };
+  window.clearAll=function(){
+    if(!confirm('¿Borrar todas tus respuestas en este worksheet?')) return;
+    fields().forEach(function(el){ el.value=''; });
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    compute(); flash('Borrado');
+  };
+})();
+</script>
+</body>
+</html>
